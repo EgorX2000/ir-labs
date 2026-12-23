@@ -1,0 +1,43 @@
+cmake_minimum_required(VERSION 3.30)
+include("${CMAKE_CURRENT_LIST_DIR}/../shared/cli_tests.cmake")
+set(empty "${WORK_DIR}/empty.txt")
+
+if(SCENARIO STREQUAL "Utf8Forms")
+    set(input "${WORK_DIR}/forms.txt")
+    string(ASCII 239 187 191 bom)
+    file(WRITE "${input}" "${bom}\r\n!!!\r\nОхлаждения процессоров\r\nЁж USB‑C 3,5\r\nсталь стали")
+    check_cli(0 "" "${input}" --forms)
+    check_json_lines("${cli_stdout}" [=[
+        [[], [],
+         [["охлаждения","охлажден"],["процессоров","процессор"]],
+         [["еж","еж"],["usb-c","usb-c"],["3.5","3.5"]],
+         [["сталь","стал"],["стали","стал"]]]
+    ]=])
+elseif(SCENARIO STREQUAL "InvalidInput")
+    set(input "${WORK_DIR}/invalid.txt")
+    check_cli(0 "--forms" "${empty}" --help)
+    string(ASCII 255 invalid_utf8)
+    file(WRITE "${input}" "${invalid_utf8}\n")
+    check_cli(1 "invalid UTF-8" "${input}" --forms)
+    string(REPEAT "a" 8192 oversized)
+    file(WRITE "${input}" "${oversized}")
+    check_cli(1 "invalid or too long" "${input}" --forms)
+    file(WRITE "${input}" "!!!\n")
+    check_cli(1 "query contains no tokens" "${input}")
+    check_cli(1 "no query supplied" "${empty}")
+    check_cli(1 "top must be positive" "${empty}" --top 0)
+    check_cli(1 "Cannot open YAML" "${empty}" --query "usb-c" --config "${WORK_DIR}/missing.yaml")
+elseif(SCENARIO STREQUAL "MongoDB")
+    set(output "${WORK_DIR}/stemming.json")
+    file(REMOVE "${output}")
+    check_cli(0 "" "${empty}" --config "${MONGO_CONFIG}" --limit 32
+        --query "Охлаждения процессоров" --output "${output}")
+    file(READ "${output}" sample)
+    check_sample("${sample}" statistics)
+    string(JSON query GET "${sample}" queries 0 query)
+    string(JSON baseline GET "${sample}" queries 0 baseline count)
+    string(JSON stemmed GET "${sample}" queries 0 stemmed count)
+    if(NOT query STREQUAL "Охлаждения процессоров" OR stemmed LESS baseline)
+        message(FATAL_ERROR "Unexpected query or match counts")
+    endif()
+endif()

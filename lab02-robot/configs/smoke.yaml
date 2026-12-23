@@ -1,0 +1,272 @@
+db:
+  uri: mongodb://127.0.0.1:27018
+  name: mai_ir_lab2
+logic:
+  delay: 1.0
+  timeout: 30
+  ssl_revoke_best_effort: true
+  max_attempts: 3
+  retry_delay: 5
+  recheck_seconds: 86400
+  min_words: 1000
+  max_articles_per_source: 2
+  target_documents_per_source: 100
+  target_accepted_total: 0
+  max_discovery_per_source: 2
+  max_queue_per_source: 5000
+  max_depth: 4
+  max_tasks: 20
+  max_bytes: 8000000
+  user_agent: MAI-IR-Lab2/1.0
+  log: logs/smoke.jsonl
+  summary: results/smoke.json
+sources:
+- name: ixbt
+  delay: 1.0
+  hosts:
+  - www.ixbt.com
+  - ixbt.com
+  article_patterns:
+  - ^/(platform|mainboard|cpu|video|video2|video3|video4|3dv|3d-profcard|mobilepc|mobile|data|storage|peripheral|printers|printer|monitor|power|supply|portopc|ds|multimedia|pda|network|nw|medium|sw|soft|mobilesoft|tv|dv|dp|digimage|divideo|dvd|optical|comm|cm|proaudio|td|surv|maclife|editorial)/[^?]+\.(?:html?|shtml)$
+  discovery_patterns:
+  - ^/articles/current/?(\?page=\d+)?$
+  - ^/sitemaps/(sitemapindex\.xml|articles/[^?]+\.xml)$
+  exclude_patterns:
+  - ^/(home|ch|car|news|live|infopages|page|pages|adv|voting|cinema)/
+  seeds:
+  - url: https://www.ixbt.com/articles/current/
+    kind: catalog
+  - url: https://www.ixbt.com/sitemaps/sitemapindex.xml
+    kind: sitemap
+  - url: https://www.ixbt.com/platform/gigabyte-x870e-aorus-pro-x3d-ice-review.html
+    kind: article
+  - url: https://www.ixbt.com/mobilepc/gigabyte-aorus-16x-2024-asg-review.html
+    kind: article
+  label: iXBT
+  enabled: true
+  extraction:
+    content_selector: div[id^=publication-]:not([id^=publication-comments]), .rebrand_article_content_block
+    remove_selectors:
+    - .post-page__comments
+    - '[id^=publication-comments]'
+    - .article-content__tags
+    - .article-content__author
+    - .article-content__share
+    remove_headings: []
+  topic:
+    exclude_title_patterns:
+    - пылесос|уборк[аи]|стиральн|посудомо|холодильник|аэрогрил|микроволнов|кофемаш|кофевар|кухонн|духовк|мультивар|блендер|миксер|мясоруб|соковыжим|тостер|кондиционер|обогревател|водонагрев|увлажнител|очистител[ья]
+      воздуха|автомобил|электромобил|(?:электро)?чайник(?!ов)
+    exclude_url_patterns:
+    - pylesos|ubork|holodil|stiral|posudom|aerogril|avtomobil|elektromobil|kofemash|kuhonn|duhovk|multivar|blender|myasorub|sokovyzhim|kondicioner|uvlazhnit
+  probe_urls:
+  - https://www.ixbt.com/articles/current/
+  - https://www.ixbt.com/articles/current?page=400
+  - https://www.ixbt.com/sitemaps/articles/sitemap_1.xml
+  - https://www.ixbt.com/sitemaps/articles/sitemap_2.xml
+  - https://www.ixbt.com/sitemaps/articles/sitemap_3.xml
+  sample_urls:
+  - https://www.ixbt.com/video3/pitcairn-2.shtml
+  - https://www.ixbt.com/mainboard/asus/asus-f1a75-i-deluxe-a75.shtml
+  - https://www.ixbt.com/portopc/acer-may-2012.shtml
+- name: overclockers
+  delay: 1.0
+  hosts:
+  - overclockers.ru
+  article_patterns:
+  - ^/lab/show/\d+/[^?]+$
+  discovery_patterns:
+  - ^/lab/?(\?offset=\d+(&max=\d+)?)?$
+  seeds:
+  - url: https://overclockers.ru/lab
+    kind: catalog
+  - url: https://overclockers.ru/lab?offset=20&max=20
+    kind: catalog
+  - url: https://overclockers.ru/lab?offset=40&max=20
+    kind: catalog
+  - url: https://overclockers.ru/lab?offset=60&max=20
+    kind: catalog
+  - url: https://overclockers.ru/lab?offset=80&max=20
+    kind: catalog
+  - url: https://overclockers.ru/lab?offset=100&max=20
+    kind: catalog
+  - url: https://overclockers.ru/lab/show/143398/obzor-multiscenarnogo-noutbuka-gigabyte-aero-x16-4wh
+    kind: article
+  label: Overclockers
+  enabled: true
+  extraction:
+    content_selector: '[itemprop="articleBody"]'
+    remove_selectors:
+    - .post-page__comments
+    - '[id^=publication-comments]'
+    - .article-content__tags
+    - .article-content__author
+    - .article-content__share
+    remove_headings:
+    - оглавление
+  topic:
+    exclude_title_patterns:
+    - пылесос|уборк[аи]|стиральн|посудомо|холодильник|аэрогрил|микроволнов|кофемаш|кофевар|кухонн|духовк|мультивар|блендер|миксер|мясоруб|соковыжим|тостер|кондиционер|обогревател|водонагрев|увлажнител|очистител[ья]
+      воздуха|автомобил|электромобил|(?:электро)?чайник(?!ов)
+    exclude_url_patterns:
+    - pylesos|ubork|holodil|stiral|posudom|aerogril|avtomobil|elektromobil|kofemash|kuhonn|duhovk|multivar|blender|myasorub|sokovyzhim|kondicioner|uvlazhnit
+- name: ichip
+  delay: 1.0
+  hosts:
+  - ichip.ru
+  article_patterns:
+  - ^/obzory/(kompyutery-i-noutbuki|komplektuyushchie|smartfony-i-planshety|periferiya|aksessuary|tv-i-audio|programmy-i-prilozheniya|foto-i-video)/[^?]+$
+  - ^/sovety/(ekspluataciya|pokupka|remont)/[^?]+$
+  - ^/podborki/(kompyutery|smartfony-planshety|aksessuars|programmy-prilozheniya|tv-audio|foto-video)/[^?]+$
+  - ^/gejming/zhelezo/[^?]+$
+  - ^/(obzory|sovety|tekhnologii)/[^/?]+-\d+$
+  discovery_patterns:
+  - ^/out/sitemap/[^?]+\.xml$
+  seeds:
+  - url: https://ichip.ru/out/sitemap/sitemap_articles_1.xml
+    kind: sitemap
+  - url: https://ichip.ru/out/sitemap/sitemap_articles_2.xml
+    kind: sitemap
+  - url: https://ichip.ru/obzory/periferiya/obzor-bambu-lab-a2l-971432
+    kind: article
+  exclude_patterns:
+  - ^/(obzory/tekhnika-dlya-doma|podborki/tekhnika-dom|gejming/igry)/
+  label: iCHIP
+  enabled: true
+  extraction:
+    content_selector: .article-content__body[itemprop="articleBody"]
+    remove_selectors:
+    - .post-page__comments
+    - '[id^=publication-comments]'
+    - .article-content__tags
+    - .article-content__author
+    - .article-content__share
+    remove_headings: []
+  topic:
+    exclude_title_patterns:
+    - пылесос|уборк[аи]|стиральн|посудомо|холодильник|аэрогрил|микроволнов|кофемаш|кофевар|кухонн|духовк|мультивар|блендер|миксер|мясоруб|соковыжим|тостер|кондиционер|обогревател|водонагрев|увлажнител|очистител[ья]
+      воздуха|автомобил|электромобил|(?:электро)?чайник(?!ов)
+    exclude_url_patterns:
+    - pylesos|ubork|holodil|stiral|posudom|aerogril|avtomobil|elektromobil|kofemash|kuhonn|duhovk|multivar|blender|myasorub|sokovyzhim|kondicioner|uvlazhnit
+  sample_urls:
+  - https://ichip.ru/obzory/windows-3-v-1-luchshee-iz-treh-sistem-17625
+- name: 3dnews
+  delay: 1.0
+  label: 3DNews
+  enabled: true
+  url_rewrites:
+  - pattern: '^https?://(?:www\.)?3dnews\.ru/'
+    replacement: 'https://3dnews.ru/'
+  - pattern: '(/\d+(?:/[^/?]+)?)/page-\d+\.html$'
+    replacement: '\1'
+  hosts:
+  - 3dnews.ru
+  - www.3dnews.ru
+  article_patterns:
+  - ^/\d+(?:/[^/?]+)?/?$
+  discovery_patterns:
+  - ^/(video|cpu|motherboard|mobile|storage|cooling|display|peripheral|tablets|multimedia|communication|software|digital|phone)(?:/archive)?/?$
+  exclude_patterns:
+  - ^/\d+/(?:page-\d+\.html|print|all)/?$
+  seeds:
+  - url: https://3dnews.ru/video/archive
+    kind: catalog
+  - url: https://3dnews.ru/cpu/archive
+    kind: catalog
+  - url: https://3dnews.ru/motherboard/archive
+    kind: catalog
+  - url: https://3dnews.ru/mobile/archive
+    kind: catalog
+  - url: https://3dnews.ru/storage/archive
+    kind: catalog
+  - url: https://3dnews.ru/cooling/archive
+    kind: catalog
+  - url: https://3dnews.ru/display/archive
+    kind: catalog
+  - url: https://3dnews.ru/peripheral/archive
+    kind: catalog
+  - url: https://3dnews.ru/tablets/archive
+    kind: catalog
+  - url: https://3dnews.ru/multimedia/archive
+    kind: catalog
+  - url: https://3dnews.ru/communication/archive
+    kind: catalog
+  - url: https://3dnews.ru/software/archive
+    kind: catalog
+  - url: https://3dnews.ru/digital/archive
+    kind: catalog
+  - url: https://3dnews.ru/phone/archive
+    kind: catalog
+  extraction:
+    content_selector: .article-full-item .entry-body > .js-mediator-article
+    title_selector: .article-full-item h1
+    date_selector: .article-full-item [itemprop=datePublished][content]
+    date_attribute: content
+    remove_selectors:
+    - .ad
+    - '[id^=adfox_]'
+    - .article-contents
+    - .relatedbox
+    - .related-slider
+    - .ps-promo
+    - .typo-hint
+    - .floating-share-box
+  topic:
+    exclude_title_patterns:
+    - пылесос|уборк[аи]|стиральн|посудомо|холодильник|аэрогрил|микроволнов|кофемаш|кофевар|кухонн|духовк|мультивар|блендер|миксер|мясоруб|соковыжим|тостер|кондиционер|обогревател|водонагрев|увлажнител|очистител[ья]
+      воздуха|автомобил|электромобил|(?:электро)?чайник(?!ов)
+    exclude_url_patterns:
+    - pylesos|ubork|holodil|stiral|posudom|aerogril|avtomobil|elektromobil|kofemash|kuhonn|duhovk|multivar|blender|myasorub|sokovyzhim|kondicioner|uvlazhnit
+  probe_urls:
+  - https://3dnews.ru/video/archive
+  - https://3dnews.ru/cpu/archive
+  sample_urls:
+  - https://3dnews.ru/1124111/obzor-nvidia-geforce-rtx-5060
+  - https://3dnews.ru/173262
+- name: dnsclub
+  label: Клуб DNS
+  enabled: true
+  delay: 1.0
+  hosts:
+  - club.dns-shop.ru
+  article_patterns:
+  - '^/review/t-[^/]+/\d+-[^?]+/?$'
+  discovery_patterns:
+  - '^/files/sitemap/sitemap\.xml$'
+  exclude_patterns:
+  - '^/(blog|digest|discussions|forum|about|search)/'
+  - '^/review/t-[^/]+/\d+-[^/]+/(comments|print)/?$'
+  seeds:
+  - url: https://club.dns-shop.ru/files/sitemap/sitemap.xml
+    kind: sitemap
+  extraction:
+    content_selector: article
+    title_selector: 'h1'
+    date_selector: 'time[datetime], [itemprop="datePublished"][content], meta[property="article:published_time"]'
+    date_attribute: datetime
+    remove_selectors:
+    - nav
+    - aside
+    - form
+    - script
+    - style
+    - iframe
+    - '.comments'
+    - '[class*="comment"]'
+    - '[class*="Comment"]'
+    - '[class*="product"]'
+    - '[class*="Product"]'
+    - '[class*="related"]'
+    - '[class*="Related"]'
+    - '[class*="share"]'
+    - '[class*="Share"]'
+    - '[class*="author"]'
+    - '[class*="Author"]'
+    - '[class*="advert"]'
+    - '[class*="Advert"]'
+    remove_headings: []
+  topic:
+    exclude_title_patterns:
+    - пылесос|уборк[аи]|стиральн|посудомо|холодильник|аэрогрил|микроволнов|кофемаш|кофевар|кухонн|духовк|мультивар|блендер|миксер|мясоруб|соковыжим|тостер|кондиционер|обогревател|водонагрев|увлажнител|очистител[ья] воздуха|автомобил|электромобил|чайник
+    exclude_url_patterns:
+    - пылесос|уборк|stiral|holodil|aerogril|kofemash|kuhonn|duhovk|avtomobil|elektromobil

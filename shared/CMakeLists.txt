@@ -1,0 +1,27 @@
+cmake_minimum_required(VERSION 3.30)
+
+if(NOT WIN32 OR NOT MINGW)
+    message(FATAL_ERROR "Shared modules currently support Windows + MinGW-w64")
+endif()
+
+option(MAI_TOKENIZER_ONLY "Build only the tokenizer; no MongoDB or YAML dependencies" OFF)
+
+add_library(mai_tokenizer STATIC tokenizer.cpp)
+target_include_directories(mai_tokenizer PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_compile_features(mai_tokenizer PUBLIC cxx_std_17)
+target_compile_options(mai_tokenizer PRIVATE -Wall -Wextra -Wpedantic -Wconversion)
+target_link_libraries(mai_tokenizer PUBLIC icu)
+
+if(NOT MAI_TOKENIZER_ONLY)
+    set(MAI_DEPS "${CMAKE_CURRENT_SOURCE_DIR}/.deps/install" CACHE PATH "MongoDB C and LibYAML installation")
+    find_package(mongoc 2.1.2 CONFIG REQUIRED PATHS "${MAI_DEPS}" NO_DEFAULT_PATH)
+    find_path(MAI_YAML_INCLUDE yaml.h PATHS "${MAI_DEPS}/include" NO_DEFAULT_PATH REQUIRED)
+    find_library(MAI_YAML_LIBRARY NAMES yaml PATHS "${MAI_DEPS}/lib" NO_DEFAULT_PATH REQUIRED)
+    add_library(mai_corpus STATIC corpus.cpp)
+    target_include_directories(mai_corpus PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}" PRIVATE "${MAI_YAML_INCLUDE}")
+    target_compile_features(mai_corpus PUBLIC cxx_std_17)
+    target_compile_definitions(mai_corpus PRIVATE YAML_DECLARE_STATIC)
+    target_compile_definitions(mai_corpus PUBLIC __USE_MINGW_ANSI_STDIO=1)
+    target_compile_options(mai_corpus PRIVATE -Wall -Wextra -Wpedantic -Wconversion)
+    target_link_libraries(mai_corpus PUBLIC mongoc::static PRIVATE "${MAI_YAML_LIBRARY}" bcrypt)
+endif()

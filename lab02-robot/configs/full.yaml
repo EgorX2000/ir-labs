@@ -1,0 +1,423 @@
+db:
+  uri: mongodb://127.0.0.1:27018
+  name: mai_ir_lab2
+logic:
+  delay: 0.5
+  threads: 8
+  timeout: 30
+  ssl_revoke_best_effort: true
+  max_attempts: 3
+  retry_delay: 5
+  recheck_seconds: 864000
+  min_words: 100
+  max_articles_per_source: 0
+  target_documents_per_source: 0
+  target_accepted_total: 0
+  max_discovery_per_source: 1000
+  max_queue_per_source: 100000
+  max_depth: 1000
+  max_tasks: 200000
+  max_bytes: 8000000
+  user_agent: MAI-IR-Lab2/1.0
+  log: logs/full-crawl.jsonl
+  summary: results/full-run.json
+sources:
+- name: ixbt
+  delay: 0.5
+  hosts:
+  - www.ixbt.com
+  - ixbt.com
+  article_patterns:
+  - ^/(platform|mainboard|cpu|video|video2|video3|video4|3dv|3d-profcard|mobilepc|mobile|data|storage|peripheral|printers|printer|monitor|power|supply|portopc|ds|multimedia|pda|network|nw|medium|sw|soft|mobilesoft|tv|dv|dp|digimage|divideo|dvd|optical|comm|cm|proaudio|td|surv|maclife|editorial)/[^?]+\.(?:html?|shtml)$
+  discovery_patterns:
+  - ^/articles/current/?(\?page=\d+)?$
+  - ^/sitemaps/(sitemapindex\.xml|articles/[^?]+\.xml)$
+  exclude_patterns:
+  - ^/(home|ch|car|news|live|infopages|page|pages|adv|voting|cinema)/
+  seeds:
+  - url: https://www.ixbt.com/articles/current/
+    kind: catalog
+  - url: https://www.ixbt.com/sitemaps/sitemapindex.xml
+    kind: sitemap
+  - url: https://www.ixbt.com/platform/gigabyte-x870e-aorus-pro-x3d-ice-review.html
+    kind: article
+  - url: https://www.ixbt.com/mobilepc/gigabyte-aorus-16x-2024-asg-review.html
+    kind: article
+  label: iXBT
+  enabled: true
+  extraction:
+    content_selector: div[id^=publication-]:not([id^=publication-comments]), .rebrand_article_content_block
+    remove_selectors:
+    - .post-page__comments
+    - '[id^=publication-comments]'
+    - .article-content__tags
+    - .article-content__author
+    - .article-content__share
+    remove_headings: []
+  topic:
+    exclude_title_patterns:
+    - пылесос|уборк[аи]|стиральн|посудомо|холодильник|аэрогрил|микроволнов|кофемаш|кофевар|кухонн|духовк|мультивар|блендер|миксер|мясоруб|соковыжим|тостер|кондиционер|обогревател|водонагрев|увлажнител|очистител[ья]
+      воздуха|автомобил|электромобил|(?:электро)?чайник(?!ов)
+    exclude_url_patterns:
+    - pylesos|ubork|holodil|stiral|posudom|aerogril|avtomobil|elektromobil|kofemash|kuhonn|duhovk|multivar|blender|myasorub|sokovyzhim|kondicioner|uvlazhnit
+- name: overclockers
+  delay: 0.5
+  hosts:
+  - overclockers.ru
+  article_patterns:
+  - ^/lab/show/\d+/[^?]+$
+  discovery_patterns:
+  - ^/lab/?(\?offset=\d+(&max=\d+)?)?$
+  seeds:
+  - url: https://overclockers.ru/lab
+    kind: catalog
+  - url: https://overclockers.ru/lab?offset=20&max=20
+    kind: catalog
+  - url: https://overclockers.ru/lab?offset=40&max=20
+    kind: catalog
+  - url: https://overclockers.ru/lab?offset=60&max=20
+    kind: catalog
+  - url: https://overclockers.ru/lab?offset=80&max=20
+    kind: catalog
+  - url: https://overclockers.ru/lab?offset=100&max=20
+    kind: catalog
+  - url: https://overclockers.ru/lab/show/143398/obzor-multiscenarnogo-noutbuka-gigabyte-aero-x16-4wh
+    kind: article
+  label: Overclockers
+  enabled: true
+  extraction:
+    content_selector: '[itemprop="articleBody"]'
+    remove_selectors:
+    - .post-page__comments
+    - '[id^=publication-comments]'
+    - .article-content__tags
+    - .article-content__author
+    - .article-content__share
+    remove_headings:
+    - оглавление
+  topic:
+    exclude_title_patterns:
+    - пылесос|уборк[аи]|стиральн|посудомо|холодильник|аэрогрил|микроволнов|кофемаш|кофевар|кухонн|духовк|мультивар|блендер|миксер|мясоруб|соковыжим|тостер|кондиционер|обогревател|водонагрев|увлажнител|очистител[ья]
+      воздуха|автомобил|электромобил|(?:электро)?чайник(?!ов)
+    exclude_url_patterns:
+    - pylesos|ubork|holodil|stiral|posudom|aerogril|avtomobil|elektromobil|kofemash|kuhonn|duhovk|multivar|blender|myasorub|sokovyzhim|kondicioner|uvlazhnit
+- name: ichip
+  delay: 0.5
+  hosts:
+  - ichip.ru
+  article_patterns:
+  - ^/obzory/(kompyutery-i-noutbuki|komplektuyushchie|smartfony-i-planshety|periferiya|aksessuary|tv-i-audio|programmy-i-prilozheniya|foto-i-video)/[^?]+$
+  - ^/sovety/(ekspluataciya|pokupka|remont)/[^?]+$
+  - ^/podborki/(kompyutery|smartfony-planshety|aksessuars|programmy-prilozheniya|tv-audio|foto-video)/[^?]+$
+  - ^/gejming/zhelezo/[^?]+$
+  - ^/(obzory|sovety|tekhnologii)/[^/?]+-\d+$
+  discovery_patterns:
+  - ^/out/sitemap/[^?]+\.xml$
+  seeds:
+  - url: https://ichip.ru/out/sitemap/sitemap_articles_1.xml
+    kind: sitemap
+  - url: https://ichip.ru/out/sitemap/sitemap_articles_2.xml
+    kind: sitemap
+  - url: https://ichip.ru/obzory/periferiya/obzor-bambu-lab-a2l-971432
+    kind: article
+  exclude_patterns:
+  - ^/(obzory/tekhnika-dlya-doma|podborki/tekhnika-dom|gejming/igry)/
+  label: iCHIP
+  enabled: true
+  extraction:
+    content_selector: .article-content__body[itemprop="articleBody"]
+    remove_selectors:
+    - .post-page__comments
+    - '[id^=publication-comments]'
+    - .article-content__tags
+    - .article-content__author
+    - .article-content__share
+    remove_headings: []
+  topic:
+    exclude_title_patterns:
+    - пылесос|уборк[аи]|стиральн|посудомо|холодильник|аэрогрил|микроволнов|кофемаш|кофевар|кухонн|духовк|мультивар|блендер|миксер|мясоруб|соковыжим|тостер|кондиционер|обогревател|водонагрев|увлажнител|очистител[ья]
+      воздуха|автомобил|электромобил|(?:электро)?чайник(?!ов)
+    exclude_url_patterns:
+    - pylesos|ubork|holodil|stiral|posudom|aerogril|avtomobil|elektromobil|kofemash|kuhonn|duhovk|multivar|blender|myasorub|sokovyzhim|kondicioner|uvlazhnit
+- name: 3dnews
+  delay: 0.5
+  label: 3DNews
+  enabled: true
+  url_rewrites:
+  - pattern: '^https?://(?:www\.)?3dnews\.ru/'
+    replacement: 'https://3dnews.ru/'
+  - pattern: '(/\d+(?:/[^/?]+)?)/page-\d+\.html$'
+    replacement: '\1'
+  hosts:
+  - 3dnews.ru
+  - www.3dnews.ru
+  article_patterns:
+  - ^/\d+(?:/[^/?]+)?/?$
+  discovery_patterns:
+  - ^/(video|cpu|motherboard|mobile|storage|cooling|display|peripheral|tablets|multimedia|communication|software|digital|phone)(?:/archive)?/?$
+  exclude_patterns:
+  - ^/\d+/(?:page-\d+\.html|print|all)/?$
+  seeds:
+  - url: https://3dnews.ru/video/archive
+    kind: catalog
+  - url: https://3dnews.ru/cpu/archive
+    kind: catalog
+  - url: https://3dnews.ru/motherboard/archive
+    kind: catalog
+  - url: https://3dnews.ru/mobile/archive
+    kind: catalog
+  - url: https://3dnews.ru/storage/archive
+    kind: catalog
+  - url: https://3dnews.ru/cooling/archive
+    kind: catalog
+  - url: https://3dnews.ru/display/archive
+    kind: catalog
+  - url: https://3dnews.ru/peripheral/archive
+    kind: catalog
+  - url: https://3dnews.ru/tablets/archive
+    kind: catalog
+  - url: https://3dnews.ru/multimedia/archive
+    kind: catalog
+  - url: https://3dnews.ru/communication/archive
+    kind: catalog
+  - url: https://3dnews.ru/software/archive
+    kind: catalog
+  - url: https://3dnews.ru/digital/archive
+    kind: catalog
+  - url: https://3dnews.ru/phone/archive
+    kind: catalog
+  extraction:
+    content_selector: .article-full-item .entry-body > .js-mediator-article
+    title_selector: .article-full-item h1
+    date_selector: .article-full-item [itemprop=datePublished][content]
+    date_attribute: content
+    remove_selectors:
+    - .ad
+    - '[id^=adfox_]'
+    - .article-contents
+    - .relatedbox
+    - .related-slider
+    - .ps-promo
+    - .typo-hint
+    - .floating-share-box
+  topic:
+    exclude_title_patterns:
+    - пылесос|уборк[аи]|стиральн|посудомо|холодильник|аэрогрил|микроволнов|кофемаш|кофевар|кухонн|духовк|мультивар|блендер|миксер|мясоруб|соковыжим|тостер|кондиционер|обогревател|водонагрев|увлажнител|очистител[ья]
+      воздуха|автомобил|электромобил|(?:электро)?чайник(?!ов)
+    exclude_url_patterns:
+    - pylesos|ubork|holodil|stiral|posudom|aerogril|avtomobil|elektromobil|kofemash|kuhonn|duhovk|multivar|blender|myasorub|sokovyzhim|kondicioner|uvlazhnit
+- name: thg
+  delay: 0.5
+  label: THG
+  enabled: true
+  hosts:
+  - thg.ru
+  - www.thg.ru
+  article_patterns:
+  - ^/(cpu|mainboard|graphic|storage|mobile|video|consumer|display|network|software|desktop|photo|howto|obzory|stati|podborki|gidy)/[^/]+/?$
+  discovery_patterns:
+  - ^/(obzory|gidy|stati|podborki)/?$
+  - ^/(obzory|gidy|stati|podborki)/page/\d+/?$
+  exclude_patterns:
+  - ^/(technews|category|author|page|wp-content|feed|o-nas|kontakti|arhiv|search)/
+  seeds:
+  - url: https://thg.ru/obzory/
+    kind: catalog
+  - url: https://thg.ru/gidy/
+    kind: catalog
+  extraction:
+    content_selector: article.t-post .t-content
+    title_selector: h1
+    remove_selectors:
+    - .t-share
+    - .t-related
+    - .t-comments
+    - .t-toc
+    - .t-byline
+    - .t-crumbs
+    - .t-ad
+    - .t-banner
+    - .t-promo
+  topic:
+    exclude_title_patterns:
+    - пылесос|уборк[аи]|стиральн|посудомо|холодильник|аэрогрил|микроволнов|кофемаш|кофевар|кухонн|духовк|мультивар|блендер|миксер|мясоруб|соковыжим|тостер|кондиционер|обогревател|водонагрев|увлажнител|очистител[ья]
+      воздуха|автомобил|электромобил|(?:электро)?чайник(?!ов)
+    exclude_url_patterns:
+    - pylesos|ubork|holodil|stiral|posudom|aerogril|avtomobil|elektromobil|kofemash|kuhonn|duhovk|multivar|blender|myasorub|sokovyzhim|kondicioner|uvlazhnit
+- name: zoom
+  delay: 0.5
+  label: ZOOM.CNews
+  enabled: true
+  hosts:
+  - zoom.cnews.ru
+  article_patterns:
+  - ^/publication/item/\d+/?$
+  discovery_patterns:
+  - ^/publication/?$
+  - ^/publication/index/0/0/date/\d+$
+  exclude_patterns:
+  - ^/publication/printed/
+  seeds:
+  - url: https://zoom.cnews.ru/publication/
+    kind: catalog
+  extraction:
+    content_selector: .article_text
+    title_selector: h1
+    date_selector: '[itemprop="datePublished"]'
+    date_attribute: null
+    remove_selectors:
+    - .article_insert
+    - .article-btn
+    - .share-container
+    - .publication-counters
+    - .sidebar
+    - .banner
+    - .yandex_direct01
+    - .book-link
+    - .more
+    - .breadcrumbs
+    - .author
+    - .link_print
+  topic:
+    exclude_title_patterns:
+    - пылесос|уборк[аи]|стиральн|посудомо|холодильник|аэрогрил|микроволнов|кофемаш|кофевар|кухонн|духовк|мультивар|блендер|миксер|мясоруб|соковыжим|тостер|кондиционер|обогревател|водонагрев|увлажнител|очистител[ья]
+      воздуха|автомобил|электромобил|(?:электро)?чайник(?!ов)
+    exclude_url_patterns:
+    - pylesos|ubork|holodil|stiral|posudom|aerogril|avtomobil|elektromobil|kofemash|kuhonn|duhovk|multivar|blender|myasorub|sokovyzhim|kondicioner|uvlazhnit
+- name: wikipedia
+  delay: 0.7
+  label: Википедия
+  enabled: true
+  max_depth: 2
+  hosts:
+  - ru.wikipedia.org
+  article_patterns:
+  - '(?i)^/wiki/(?![^?]*%3a)(?![^?]*:)[^?]+$'
+  discovery_patterns:
+  - '(?i)^/wiki/(?:%D0%9A%D0%B0%D1%82%D0%B5%D0%B3%D0%BE%D1%80%D0%B8%D1%8F:|Категория:)[^?]+$'
+  exclude_patterns:
+  - '(?i)^/wiki/(?:%D0%A1%D0%BB%D1%83%D0%B6%D0%B5%D0%B1%D0%BD%D0%B0%D1%8F:|Служебная:|%D0%A4%D0%B0%D0%B9%D0%BB:|Файл:|%D0%A8%D0%B0%D0%B1%D0%BB%D0%BE%D0%BD:|Шаблон:|%D0%9E%D0%B1%D1%81%D1%83%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5:|Обсуждение:)'
+  - '(?i)^/wiki/(?:%D0%97%D0%B0%D0%B3%D0%BB%D0%B0%D0%B2%D0%BD%D0%B0%D1%8F_%D1%81%D1%82%D1%80%D0%B0%D0%BD%D0%B8%D1%86%D0%B0|Заглавная_страница)$'
+  seeds:
+  - url: https://ru.wikipedia.org/wiki/Категория:Смартфоны
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Ноутбуки
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Планшетные_компьютеры
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Персональные_компьютеры
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Компьютеры
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Видеокарты
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Микропроцессоры
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Оперативная_память
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Жёсткие_диски
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Мониторы
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Принтеры
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Сканеры
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Компьютерные_мыши
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Звуковые_карты
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Веб-камеры
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Электронные_книги
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Аудиотехника
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Аудиоплееры
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:MP3-плееры
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Проекторы
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Видеотехника
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Игровые_приставки
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Цифровые_фотоаппараты
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Компьютерные_сети
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Сетевое_оборудование
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Беспроводные_сети
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Маршрутизаторы
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Модемы
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Интернет-протоколы
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Программное_обеспечение
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Операционные_системы
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Утилиты
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Файловые_системы
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Базы_данных
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Языки_программирования
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Офисные_пакеты
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Компьютерная_безопасность
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Вычислительная_техника
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Информатика
+    kind: catalog
+  - url: https://ru.wikipedia.org/wiki/Категория:Электроника
+    kind: catalog
+  extraction:
+    content_selector: '#mw-content-text .mw-parser-output'
+    title_selector: '#firstHeading'
+    date_selector: null
+    remove_selectors:
+    - .infobox
+    - .navbox
+    - .vertical-navbox
+    - .metadata
+    - .ambox
+    - .mw-editsection
+    - .reference
+    - .reflist
+    - .catlinks
+    - .toc
+    - .mw-jump-link
+    - .noprint
+    - .hatnote
+    - .sistersitebox
+    - .mw-references-wrap
+    - .mw-empty-elt
+    - .thumb
+    - .gallery
+    - .mw-file-description
+    - .ts-multi-img
+    - .mw-halign-left
+    - .mw-halign-right
+    - .floatright
+    - .floatleft
+    - .portal-box
+    - .ruwikiWikimediaNavigation
+    - .mw-authority-control
+    - .side-box
+    - .navbox-styles
+    - .mw-collapsible
+    - figure
+  topic:
+    exclude_title_patterns:
+    - пылесос|уборк[аи]|стиральн|посудомо|холодильник|аэрогрил|микроволнов|кофемаш|кофевар|кухонн|духовк|мультивар|блендер|миксер|мясоруб|соковыжим|тостер|кондиционер|обогревател|водонагрев|увлажнител|очистител[ья]
+      воздуха|автомобил|электромобил|(?:электро)?чайник(?!ов)|фильм|сериал|телепередача|актёр|актер|певица|певец|музыкант|футболист|хоккеист|баскетболист|политик
+    exclude_url_patterns:
+    - pylesos|ubork|holodil|stiral|posudom|aerogril|avtomobil|elektromobil|kofemash|kuhonn|duhovk|multivar|blender|myasorub|sokovyzhim|kondicioner|uvlazhnit|film|serial|teleperedacha|aktyor|akter|pevitsa|pevets|muzykant|futbolist|hokkeist|basketbolist|politik

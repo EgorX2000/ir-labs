@@ -1,0 +1,4 @@
+pymongo==4.18.2
+PyYAML==6.0.3
+beautifulsoup4==4.15.0
+soupsieve==2.10

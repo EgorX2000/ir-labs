@@ -1,0 +1,24 @@
+# Сборка C++
+build/
+build-checked/
+coverage-build/
+coverage/
+*.o
+*.a
+*.exe
+
+# Бинарные индексы
+*.bin
+
+# Окружения и зависимости
+.venv/
+.deps/
+__pycache__/
+*.pyc
+.tmp/
+
+# Локальные данные и временные файлы
+tmp/
+data/
+logs/
+*.lock
